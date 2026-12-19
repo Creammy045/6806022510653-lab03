@@ -25,10 +25,54 @@
 // ผู้ยืมของแอปนี้ ลบ // ข้างหน้าเมื่อเริ่ม CP2
 // const USER_ID = "ก้อง";
 
+import { useState } from "react";
+import { EquipmentList } from "./components/EquipmentList";
+import { loadItems, saveItems } from "./data/store";
+import {
+  listAvailable,
+  borrowItem,
+  returnItem,
+  removeItem,
+} from "./domain/borrowRules";
+import type { Equipment } from "./types";
+
+// ผู้ยืมของแอปนี้
+const USER_ID = "ก้อง";
+
 export default function App() {
+  // เปลี่ยน items เป็น state โดยโหลดค่าเริ่มต้นจาก loadItems
+  const [items, setItems] = useState<Equipment[]>(loadItems);
+
+  const handleBorrow = (id: number) => {
+    const next = borrowItem(items, id, USER_ID);
+    setItems(next);
+    saveItems(next);
+  };
+
+  const handleReturn = (id: number) => {
+    const next = returnItem(items, id);
+    setItems(next);
+    saveItems(next);
+  };
+
+  const handleRemove = (id: number) => {
+    const next = removeItem(items, id);
+    setItems(next);
+    saveItems(next);
+  };
+
   return (
     <main>
-      <h1>ระบบยืม-คืนอุปกรณ์</h1>
+      <p>
+        มีอุปกรณ์ {items.length} รายการ · ว่าง {listAvailable(items).length}
+      </p>
+
+      <EquipmentList
+        items={items}
+        onBorrow={handleBorrow}
+        onReturn={handleReturn}
+        onRemove={handleRemove}
+      />
     </main>
   );
 }
