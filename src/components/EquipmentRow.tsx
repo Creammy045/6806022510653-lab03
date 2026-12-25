@@ -11,6 +11,7 @@
 //   - ปุ่มเรียกฟังก์ชันที่รับมา เช่น onClick={() => onBorrow(item.id)}
 
 import type { Equipment } from "../types";
+import "./EquipmentRow.css";
 
 interface RowProps {
   item: Equipment;
@@ -26,10 +27,11 @@ export function EquipmentRow({
   onRemove,
 }: RowProps) {
   return (
-    <li>
+    <li className={`row ${item.status === "available" ? "free" : "busy"}`}>
       <span>
-        {item.name} -{" "}
-        {item.status === "available" ? "ว่าง" : "ถูกยืม"}
+        {item.name} ·{" "}
+        {item.status === "available" ? "ว่าง" 
+        : item.borrowedBy || "ถูกยืม"}
       </span>
 
       {item.status === "available" ? (

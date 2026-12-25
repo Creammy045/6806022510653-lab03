@@ -26,7 +26,9 @@
 // const USER_ID = "ก้อง";
 
 import { useState } from "react";
+import { useDocumentTitle } from "./hooks/useDocumentTitle";
 import { EquipmentList } from "./components/EquipmentList";
+import { AddForm } from "./components/AddForm";
 import { loadItems, saveItems } from "./data/store";
 import {
   listAvailable,
@@ -39,30 +41,89 @@ import type { Equipment } from "./types";
 // ผู้ยืมของแอปนี้
 const USER_ID = "ก้อง";
 
-export default function App() {
-  // เปลี่ยน items เป็น state โดยโหลดค่าเริ่มต้นจาก loadItems
+export default function App() { 
   const [items, setItems] = useState<Equipment[]>(loadItems);
+  const [message, setMessage] = useState("");
+  
+  const [open, setOpen] = useState(true);
 
+  useDocumentTitle(`ว่าง ${listAvailable(items).length} ชิ้น`);
+
+  // ยืมอุปกรณ์
   const handleBorrow = (id: number) => {
-    const next = borrowItem(items, id, USER_ID);
-    setItems(next);
-    saveItems(next);
+    try {
+      const next = borrowItem(items, id, USER_ID);
+      setItems(next);
+      saveItems(next);
+      setMessage("");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "เกิดข้อผิดพลาด");
+    }
   };
 
+  // คืนอุปกรณ์
   const handleReturn = (id: number) => {
-    const next = returnItem(items, id);
-    setItems(next);
-    saveItems(next);
+    try {
+      const next = returnItem(items, id);
+      setItems(next);
+      saveItems(next);
+      setMessage("");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "เกิดข้อผิดพลาด");
+    }
   };
 
+  // ลบอุปกรณ์
   const handleRemove = (id: number) => {
-    const next = removeItem(items, id);
-    setItems(next);
-    saveItems(next);
+    try {
+      const next = removeItem(items, id);
+      setItems(next);
+      saveItems(next);
+      setMessage("");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "เกิดข้อผิดพลาด");
+    }
+  };
+
+  // เพิ่มอุปกรณ์
+  const handleAdd = (name: string): boolean => {
+    try {
+      const trimmedName = name.trim();
+
+      if (!trimmedName) {
+        setMessage("กรุณากรอกชื่ออุปกรณ์");
+        return false;
+      }
+
+      const newItem: Equipment = {
+        id: Math.max(0, ...items.map((item) => item.id)) + 1,
+        name: trimmedName,
+        status: "available",
+      };
+
+      const next = [...items, newItem];
+
+      setItems(next);
+      saveItems(next);
+      setMessage("");
+
+      return true;
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "เกิดข้อผิดพลาด");
+      return false;
+    }
   };
 
   return (
     <main>
+      <button onClick={() => setOpen(!open)}>
+        {open ? "ซ่อนฟอร์ม" : "เปิดฟอร์ม"}
+      </button>
+
+      {open && <AddForm onAdd={handleAdd} />}
+
+      {message && <p role="alert">{message}</p>}
+
       <p>
         มีอุปกรณ์ {items.length} รายการ · ว่าง {listAvailable(items).length}
       </p>
